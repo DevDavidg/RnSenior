@@ -1,0 +1,54 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build and deploy to TestFlight"
+  lane :beta do
+    increment_build_number(xcodeproj: "ios/RnSenior.xcodeproj")
+    build_app(
+      workspace: "ios/RnSenior.xcworkspace",
+      scheme: "RnSenior",
+      export_method: "app-store"
+    )
+    upload_to_testflight
+  end
+
+  desc "Deploy to App Store"
+  lane :release do
+    increment_version_number(xcodeproj: "ios/RnSenior.xcodeproj")
+    build_app(
+      workspace: "ios/RnSenior.xcworkspace",
+      scheme: "RnSenior",
+      export_method: "app-store"
+    )
+    upload_to_app_store
+  end
+end
+
+platform :android do
+  desc "Build and deploy to Play Store Beta"
+  lane :beta do
+    gradle(
+      task: "bundle",
+      build_type: "Release",
+      project_dir: "android/"
+    )
+    upload_to_play_store(
+      track: "beta",
+      aab: "android/app/build/outputs/bundle/release/app-release.aab"
+    )
+  end
+
+  desc "Deploy to Play Store"
+  lane :release do
+    gradle(
+      task: "bundle",
+      build_type: "Release",
+      project_dir: "android/"
+    )
+    upload_to_play_store(
+      track: "production",
+      aab: "android/app/build/outputs/bundle/release/app-release.aab"
+    )
+  end
+end
+
